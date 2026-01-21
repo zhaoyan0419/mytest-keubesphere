@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: test
+  name: pipeline
+  labels:
+    app: pipeline
+spec:
+  replicas: 2
+  selector:
+    matchLabels: 
+      app: pipeline
+  template:
+    metadata:
+      labels: 
+        app: pipeline
+    spec:
+      imagePullSecrets: 
+      - name: my-secret
+      containers:
+      - name: pipeline
+        image: harbor.zhaoyan.site/test/pipeline:${IMAGE_TAG}
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: test
+  labels:
+    app: pipeline
+  name: pipeline
+spec:
+  selector:
+    app: pipeline
+  ports:
+  - port: 8081
+    targetPort: 8080
+  type: NodePort
